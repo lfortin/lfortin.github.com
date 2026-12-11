@@ -30,8 +30,6 @@ npx skills add lfortin/skills --skill soddy -g
 - Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case.
 - The smallest implementation that makes those tests pass, along with the project's linters and typecheckers.
 
-The agent instructions live in [SKILL.md](SKILL.md). The spec skeleton is [references/spec-template.md](references/spec-template.md). Question budgets, the "I don't know yet" path, and the test mapping are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
-
 ## How to use it
 
 Mention `soddy`, SDD, or spec-driven development when you want a new project or a change to one component. The skill also fits when you want a written spec and failing tests before implementation, even if you do not use those words.
