@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
-Version 0.9.2. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.9.3. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
