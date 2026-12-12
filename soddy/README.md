@@ -12,7 +12,7 @@ Version 0.9.2. Released under the [MIT License](https://opensource.org/license/m
 
 ## Getting started
 
-Install soddy into the current project with the [Skills CLI](https://github.com/vercel-labs/skills). Node.js 22.20 or later is required.
+Install soddy into your project with the [Skills CLI](https://github.com/vercel-labs/skills). Node.js 22.20 or later is required.
 
 ```bash
 npx skills add lfortin/skills --skill soddy
