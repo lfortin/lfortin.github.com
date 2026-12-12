@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
-Version 0.9.1. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.9.2. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -26,7 +26,7 @@ npx skills add lfortin/skills --skill soddy -g
 
 ## What you get
 
-- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …), edge cases, and any assumptions made when a choice was still open.
+- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …), edge cases, and any assumptions made when a choice was still open. If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index.
 - Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case.
 - The smallest implementation that makes those tests pass, along with the project's linters and typecheckers.
 
