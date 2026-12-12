@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
-Version 0.9.0. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.9.1. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -58,16 +58,11 @@ It then asks one question at a time, in this order, skipping anything already kn
 4. Where the spec and the tests should live.
 5. Anything else still needed, only while the question budget allows it.
 
-The default budget is **5** questions. Set another count, or lift the cap:
-
-```text
-soddy, question budget 3
-soddy with unlimited questions
-```
+The default budget is **5** questions. Change it with `soddy question` (see [Useful commands](#useful-commands)).
 
 Only questions the agent asks count. Facts it reads from the repo do not. When the budget is spent, or you say you are ready, leftover unknowns are written into the spec as named assumptions and intake ends.
 
-If you do not know yet, say so. The agent will offer a reversible default or a short spike with a single smoke test, then come back to lock the spec. To leave soddy, ask to exit the workflow.
+If you do not know yet, say so. The agent will offer a reversible default or a short spike with a single smoke test, then come back to lock the spec. Leave the workflow with `soddy quit` or `soddy exit`.
 
 ### 2. Spec freeze
 
@@ -80,3 +75,15 @@ Failing tests come next, one or more assertions per `AC-n` and per edge case. If
 ### 4. Green
 
 The agent implements only what the confirmed spec requires, then runs the tests and the project's linters and typecheckers. A new edge case discovered here is added to the spec and covered by a test before the code is adjusted.
+
+## Useful commands
+
+Say the command in the chat. A command does not count as an intake question. Full behavior is in [CATALOG.md](https://github.com/lfortin/skills/blob/main/skills/soddy/CATALOG.md).
+
+| Command | What it does |
+| --- | --- |
+| `soddy catalog` | Lists the available soddy commands. |
+| `soddy version` | Prints the installed skill version. |
+| `soddy status` | Shows the current step, questions asked, question budget, and questions left. |
+| `soddy question <n\|unlimited>` | Sets the question budget. `soddy question budget <n\|unlimited>` is the same command. |
+| `soddy quit` | Leaves the workflow. `soddy exit` is the same command. |
