@@ -161,7 +161,7 @@
         <li><strong>Green.</strong> The smallest implementation that makes those tests pass.</li>
       </ol>
       <p>
-        Install it into the current project with the Skills CLI (Node.js 22.20 or later):
+        Install it into your project with the Skills CLI (Node.js 22.20 or later):
       </p>
       <pre><code>npx skills add lfortin/skills --skill soddy</code></pre>
       <p>

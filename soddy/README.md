@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
-Version 0.9.4. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.9.5. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -29,6 +29,8 @@ npx skills add lfortin/skills --skill soddy -g
 - A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …), edge cases, and any assumptions made when a choice was still open. If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index.
 - Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case.
 - The smallest implementation that makes those tests pass, along with the project's linters and typecheckers.
+
+`soddy grid` writes `docs/spec-grid.html`, a self-contained page of the spec's acceptance criteria and edge cases, and does not change the spec, the tests, or the code.
 
 ## How to use it
 
@@ -95,4 +97,5 @@ Say the command in the chat. A command does not count as an intake question. Ful
 | `soddy status` | Shows the mode, current step, questions asked, question budget, and questions left. |
 | `soddy init [<target>]` | Onboards an existing project, or one target component, with a baseline spec and characterization tests. Does not change production code. Does nothing if a workflow is already active. |
 | `soddy question <n\|unlimited>` | Sets the question budget. `soddy question budget <n\|unlimited>` is the same command. |
+| `soddy grid` | Writes `docs/spec-grid.html` so the spec's acceptance criteria and edge cases can be scanned and filtered. Does not change specs, tests, or code. Replaces the file if it already exists. |
 | `soddy quit` | Leaves the workflow. `soddy exit` is the same command. |
