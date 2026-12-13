@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
-Version 0.9.3. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.9.4. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -76,6 +76,14 @@ Failing tests come next, one or more assertions per `AC-n` and per edge case. If
 
 The agent implements only what the confirmed spec requires, then runs the tests and the project's linters and typecheckers. A new edge case discovered here is added to the spec and covered by a test before the code is adjusted.
 
+### Onboard an existing codebase
+
+`soddy init` writes a baseline spec and characterization tests for a project that already exists. `soddy init <target>` does the same for one component. The spec records current behavior. The tests pass against the code as it is. Production code stays untouched.
+
+If a relevant spec is already there (`SPEC.md` or `docs/*-spec.md` for a project, `docs/<target>-spec.md` for a component), soddy asks whether to replace or merge those files before writing.
+
+If a soddy workflow is already running, `soddy init` does nothing. Finish that run, or leave it with `soddy quit` / `soddy exit`, before onboarding.
+
 ## Useful commands
 
 Say the command in the chat. A command does not count as an intake question. Full behavior is in [CATALOG.md](https://github.com/lfortin/skills/blob/main/skills/soddy/CATALOG.md).
@@ -84,6 +92,7 @@ Say the command in the chat. A command does not count as an intake question. Ful
 | --- | --- |
 | `soddy catalog` | Lists the available soddy commands. |
 | `soddy version` | Prints the installed skill version. |
-| `soddy status` | Shows the current step, questions asked, question budget, and questions left. |
+| `soddy status` | Shows the mode, current step, questions asked, question budget, and questions left. |
+| `soddy init [<target>]` | Onboards an existing project, or one target component, with a baseline spec and characterization tests. Does not change production code. Does nothing if a workflow is already active. |
 | `soddy question <n\|unlimited>` | Sets the question budget. `soddy question budget <n\|unlimited>` is the same command. |
 | `soddy quit` | Leaves the workflow. `soddy exit` is the same command. |
