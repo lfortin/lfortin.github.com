@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. A standard run uses the same four steps for a new project or for one module, function, UI element, route, service, or CLI command, then posts a short report and sits idle. Onboarding an existing codebase is a separate run: a baseline spec and characterization tests, and no production edits.
 
-Version 0.10.0. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.10.1. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -28,11 +28,11 @@ You can inspect the skill files directly in the `lfortin/skills` repository befo
 
 ## What you get
 
-- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. `<target>` is slugged: lowercase, each run of non-alphanumeric characters becomes a single `-`, and leading or trailing `-` are trimmed. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …) and edge cases (`EC-1`, …), a test-mapping line for each id, and any assumptions made when a choice was still open. On a modification, each criterion is tagged new, changed, or preserved. Ids belong to that file: numbering continues from the highest existing id and a retired id is never reused. A new project records "New. No existing behavior." If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index, and each component spec keeps its own ids and test mapping.
-- Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case. A test cites the bare id (`AC-1`). The spec's test mapping says which file covers it.
-- The smallest implementation that makes those tests pass, along with the project's linters and typecheckers. If you tell soddy to skip tests or depart from the workflow, it complies and records that under Assumptions.
+- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. `<target>` is slugged: lowercase, each run of non-alphanumeric characters becomes a single `-`, and leading or trailing `-` are trimmed. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …) and edge cases (`EC-1`, …), a test-mapping line for each id and file, and any assumptions made when a choice was still open. On a modification, each criterion is tagged new, changed, or preserved. A tag and a constraint share one parenthesized group, tag first (`(new; constrains AC-1)`). Tags are not used on a `soddy init` baseline, including criteria added in a merge. Ids belong to that file: numbering continues from the highest existing id and a retired id is never reused. A new project or component records "New. No existing behavior." If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index, and each component spec keeps its own ids and test mapping.
+- Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case. A test cites the bare id (`AC-1`). The spec's Test mapping says which file covers it. One id in several files repeats that id on another line. That mapping is what counts for coverage. The declared test path is only the default place for new tests.
+- The smallest implementation that makes those tests pass, along with the project's linters and typecheckers. If you tell soddy to skip tests or depart from the workflow, it complies and records that under Assumptions. Skipped ids are listed as uncovered in the final report.
 
-`soddy grid` writes `docs/spec-grid.html`, a self-contained page of the spec's acceptance criteria and edge cases, and does not change the spec, the tests, or the code. A row is covered when the spec names the test file and a test cites that id. The page does not check test-run results. If it skips a spec file, it says so.
+`soddy grid` writes `docs/spec-grid.html` from the spec or specs, and does not change the spec, the tests, or the code. A row is covered when a Test mapping line names the test file and a test cites that id. The page does not check test-run results. If it skips a spec file, it says so.
 
 ## How to use it
 
@@ -48,7 +48,7 @@ Soddy this: a small TypeScript function that parses a duration string into milli
 Spec-driven development for a new project: a local HTTP server that serves a folder of static files.
 ```
 
-Once soddy starts, it stays active until you explicitly ask to leave it. Saying you are unsure, asking for a spike, or pausing does not exit the workflow. An unrelated question during a run is answered without moving the step. When a run finishes, soddy posts a short report and sits idle at `Done`. A new request then starts a fresh run. If the code cannot be executed in the environment, expected failures or passes are labeled unverified.
+Once soddy starts, it stays active until you explicitly ask to leave it. Saying you are unsure, asking for a spike, or pausing does not exit the workflow. An unrelated question during a run is answered without moving the step. When a run finishes, soddy posts a short report and sits idle at `Done`. A request to change the component that was just built amends that spec and returns to spec freeze, in the same mode. A request about a different component or project starts a fresh run at intake. `soddy init` at `Done` always starts a new onboarding run. If the code cannot be executed in the environment, an expected failure or pass in Red, Green, or Baseline Green is labeled unverified, and the final report says so.
 
 ### 1. Intake
 
@@ -70,11 +70,11 @@ The default budget is **5** questions. Change it with `soddy question` (see [Use
 
 Only an intake question about something the agent could not already read counts. Confirming the spec, confirming the Red results, the required replace-or-merge question in `soddy init`, a Step 3 clarification that tightens the spec, and soddy commands do not count. Facts read from the repo do not count either. When the budget is spent, or you say you are ready, leftover unknowns are written into the spec as named assumptions and intake ends.
 
-If you do not know yet, say so. The agent will offer a reversible default or a short spike with a single smoke test. The spike ends when the unknown is answered or after one attempt, whichever comes first, and otherwise falls back to that default. The assumption is written in the spec. Leave the workflow with `soddy quit` or `soddy exit`.
+If you do not know yet, say so. The agent will offer a reversible default or a short spike with a single smoke test. The spike ends when the unknown is answered or after one attempt, whichever comes first, and otherwise falls back to that default. The assumption is written in the spec and flagged again when you confirm it. Leave the workflow with `soddy quit` or `soddy exit`. Quitting from `Done` is the same as quitting mid-run.
 
 ### 2. Spec freeze
 
-The agent writes the spec and asks you to confirm it. Implementation waits until you confirm. Read the assumptions section before you say yes: that is where deferred choices were filled in. A wording-only clarification is shown to you and does not need another confirmation. A change to the meaning of an acceptance criterion or edge case, an interface or contract, a non-goal, or the locked stack must be confirmed again before the agent continues.
+The agent writes the spec and asks you to confirm it. Implementation waits until you confirm. A standard run stops for you twice before implementation: this spec freeze, then the Red results. Green is not a confirmation stop. Read the assumptions section before you say yes: that is where deferred choices were filled in. A wording-only clarification is shown to you and does not need another confirmation. A change to the meaning of an acceptance criterion or edge case, an interface or contract, a non-goal, or the locked stack must be confirmed again before the agent continues. Adding a new acceptance criterion or edge case counts as that kind of change.
 
 ### 3. Red
 
@@ -84,13 +84,13 @@ Failing tests come next, one or more assertions per `AC-n` and per edge case. If
 
 The agent implements only what the confirmed spec requires, then runs the tests and the project's linters and typecheckers. A new edge case discovered here is added to the spec and covered by a test before the code is adjusted. A change to what a criterion means is confirmed again first.
 
-When Green finishes, the agent posts a short report: tests run, the `AC` and `EC` ids covered, open assumptions, and anything skipped. The step becomes `Done`. The workflow stays active but idle.
+When Green finishes, the agent posts a short report: tests run, the `AC` and `EC` ids covered, open assumptions, anything skipped, ids left uncovered because tests were skipped, and whether any result is unverified. The step becomes `Done`. The workflow stays active but idle.
 
 ### Onboard an existing codebase
 
 `soddy init` writes a baseline spec and characterization tests for a project that already exists. `soddy init <target>` does the same for one component. `<target>` is slugged, and a route or path with slashes is slugged the same way unless intake locks another path. The spec records current behavior. The tests pass against the code as it is. Production code stays untouched. There is no Red step and no implementation step. When the tests pass, soddy posts the same final report and sits idle at `Done`.
 
-If a relevant spec is already there (`SPEC.md` or `docs/*-spec.md` for a project, `docs/<target>-spec.md` for a component), soddy asks whether to replace or merge those files before writing. That question is required even when the question budget is already spent, and it does not count against the budget. Replace rewrites those files. Merge keeps existing criteria and adds baseline criteria only for current behavior they do not already cover. Numbering continues from the highest existing id. An existing criterion that contradicts the code is flagged, not rewritten.
+If a relevant spec is already there (`SPEC.md` or `docs/*-spec.md` for a project, `docs/<target>-spec.md` for a component), soddy asks whether to replace or merge those files before writing. That question is required even when the question budget is already spent, and it does not count against the budget. Replace rewrites those files. Merge keeps existing criteria and adds baseline criteria only for current behavior they do not already cover. Numbering continues from the highest existing id. An existing criterion that contradicts the code is flagged, not rewritten. Baseline criteria written by init, including those merge additions, are untagged. A test mapped onto a baseline id also needs a Test mapping line, or the grid shows that row as open.
 
 If a soddy workflow is already in progress, `soddy init` does nothing. Finish that run, or leave it with `soddy quit` / `soddy exit`, before onboarding. If the step is already `Done`, `soddy init` starts a new onboarding run.
 
@@ -105,5 +105,5 @@ Say the command in the chat. A command does not count as an intake question. Ful
 | `soddy status` | Shows the mode, current step (including `Done`), questions asked, question budget, and questions left. At `Done`, the run is idle. |
 | `soddy init [<target>]` | Onboards an existing project, or one target component, with a baseline spec and characterization tests. Does not change production code. Does nothing while a run is in progress. Starts a new onboarding run when the step is `Done`. |
 | `soddy question <n\|unlimited>` | Sets the question budget to a positive integer or `unlimited`. `soddy question budget <n\|unlimited>` is the same command. `0`, a negative number, a non-integer, or a missing argument leaves the budget unchanged. |
-| `soddy grid` | Writes `docs/spec-grid.html` so the spec's acceptance criteria and edge cases can be scanned and filtered. Does not change specs, tests, or code. Replaces the file if it already exists. Names any spec files it skipped. |
-| `soddy quit` | Leaves the workflow. `soddy exit` is the same command. |
+| `soddy grid` | Writes `docs/spec-grid.html` from the spec or specs so acceptance criteria and edge cases can be scanned and filtered. Does not change specs, tests, or code. Replaces the file if it already exists. Names any spec files it skipped. |
+| `soddy quit` | Leaves the workflow, including from `Done`. `soddy exit` is the same command. |
