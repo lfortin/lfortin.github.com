@@ -4,114 +4,516 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Laurent Fortin - Web Developer and JavaScript Specialist</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var allowed = { ink: 1, midnight: 1, forest: 1, slate: 1, blue: 1 };
+      var theme = "ink";
+      try {
+        var saved = localStorage.getItem("card-theme");
+        if (saved && allowed[saved]) theme = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root,
+    [data-theme="ink"] {
+      --page: #f6f3ee;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #1e3a5f;
+      --line: #e7e5e4;
+      --shadow: 0 18px 40px rgba(28, 25, 23, 0.1);
+    }
+
+    [data-theme="midnight"] {
+      --page: #0f1419;
+      --card: #1a222c;
+      --text: #f4f1ea;
+      --muted: #a8b0b8;
+      --accent: #2dd4bf;
+      --line: #2c3846;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="forest"] {
+      --page: #f4f1ea;
+      --card: #ffffff;
+      --text: #1a2e24;
+      --muted: #4d6558;
+      --accent: #b45309;
+      --line: #e4dfd4;
+      --shadow: 0 18px 40px rgba(26, 46, 36, 0.1);
+    }
+
+    [data-theme="slate"] {
+      --page: #e8eaed;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --accent: #c2410c;
+      --line: #d5d9de;
+      --shadow: 0 18px 40px rgba(31, 41, 51, 0.1);
+    }
+
+    [data-theme="blue"] {
+      --page: #eef1f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --line: #dbe1ea;
+      --shadow: 0 18px 40px rgba(30, 41, 59, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      height: 100vh;
+      min-height: 100dvh;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, sans-serif;
       display: flex;
       justify-content: center;
-      align-items: center;
-      background-color: #eef1f7;
-      font-family: 'Inter', sans-serif;
     }
 
     .card {
-      background: #ffffff;
-      border-radius: 15px;
-      padding: 30px;
-      max-width: 500px;
-      width: 90%;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--card);
+      color: var(--text);
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 560;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .role {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .theme {
+      position: relative;
+      flex: none;
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .theme-toggle:focus-visible,
+    .theme-option:focus-visible,
+    .links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bars span {
+      display: block;
+      width: 16px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+
+    .theme-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 2;
+      min-width: 196px;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .theme-panel[hidden] {
+      display: none;
+    }
+
+    .theme-option {
+      width: 100%;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.92rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .theme-option:hover,
+    .theme-option[aria-checked="true"] {
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .theme-option[aria-checked="true"]::after {
+      content: "";
+      margin-left: auto;
+      width: 6px;
+      height: 10px;
+      border: solid var(--accent);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    }
+
+    .swatch-ink { background: #1e3a5f; }
+    .swatch-midnight { background: #2dd4bf; }
+    .swatch-forest { background: #b45309; }
+    .swatch-slate { background: #c2410c; }
+    .swatch-blue { background: #1d4ed8; }
+
+    .links {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .links a {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .links a:hover {
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    .links svg {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      color: var(--accent);
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .value {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .qr {
+      margin-top: auto;
+      padding-top: 32px;
       text-align: center;
     }
 
-    .card h2 {
-      margin-top: 0;
-      font-size: 26px;
-      color: #2c3e50;
+    .qr p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .card h3 {
-      margin-top: 5px;
-      font-weight: 400;
-      font-size: 18px;
-      color: #4b5563;
-    }
-
-    .card p {
-      font-size: 16px;
-      line-height: 1.6;
-      color: #333;
-    }
-
-    .card a {
-      color: #1d4ed8;
-      text-decoration: none;
-      word-break: break-all;
-    }
-
-    .card a:hover {
-      text-decoration: underline;
-    }
-
-    .qr-container {
-      margin-top: 20px;
+    .qr-frame {
+      display: inline-flex;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid #e7e5e4;
+      border-radius: 16px;
     }
 
     canvas {
-      margin-top: 10px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      padding: 10px;
-      background-color: #fafafa;
+      display: block;
+      background: #ffffff;
     }
 
-    @media (max-width: 500px) {
+    @media (min-width: 640px) {
+      body {
+        align-items: center;
+        padding: 32px 24px;
+      }
+
       .card {
-        padding: 20px;
+        min-height: auto;
+        max-width: 440px;
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 32px 28px 28px;
       }
 
-      .card h2 {
-        font-size: 22px;
-      }
-
-      .card h3 {
-        font-size: 16px;
-      }
-
-      .card p {
-        font-size: 14px;
+      h1 {
+        font-size: 2.15rem;
       }
     }
   </style>
   <script src="/qrcode.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Laurent Fortin</h2>
-    <h3>Web Developer & JavaScript Specialist</h3>
-    <p>
-      📧 <a href="mailto:laurent.fortin@gmail.com">laurent.fortin@gmail.com</a><br/>
-      🐙 <a href="https://github.com/lfortin" target="_blank">github.com/lfortin</a><br/>
-      💼 <a href="https://www.linkedin.com/in/laurent-fortin-7095043" target="_blank">linkedin.com/in/laurent-fortin-7095043</a><br/><br/>
-      🗂️ <a href="/portfolio" target="_blank">View Portfolio</a><br/>
-      💻 <a href="/portfolio#skills" target="_blank">View Skills</a>
-    </p>
-    <div class="qr-container">
-      <p>Scan to visit my LinkedIn:</p>
-      <canvas id="canvas"></canvas>
+  <main class="card">
+    <div class="card-top">
+      <div>
+        <h1>Laurent Fortin</h1>
+        <p class="role">Web Developer &amp; JavaScript Specialist</p>
+      </div>
+      <div class="theme">
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Color styles"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="theme-menu"
+        >
+          <span class="bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+        <ul id="theme-menu" class="theme-panel" role="menu" hidden>
+          <li role="none">
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="ink" aria-checked="false">
+              <span class="swatch swatch-ink" aria-hidden="true"></span>
+              Ink &amp; paper
+            </button>
+          </li>
+          <li role="none">
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="midnight" aria-checked="false">
+              <span class="swatch swatch-midnight" aria-hidden="true"></span>
+              Midnight
+            </button>
+          </li>
+          <li role="none">
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="forest" aria-checked="false">
+              <span class="swatch swatch-forest" aria-hidden="true"></span>
+              Forest
+            </button>
+          </li>
+          <li role="none">
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="slate" aria-checked="false">
+              <span class="swatch swatch-slate" aria-hidden="true"></span>
+              Slate &amp; amber
+            </button>
+          </li>
+          <li role="none">
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="blue" aria-checked="false">
+              <span class="swatch swatch-blue" aria-hidden="true"></span>
+              Refined blue
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
-  </div>
+
+    <ul class="links">
+      <li>
+        <a href="mailto:laurent.fortin@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M4 7l8 6 8-6"/>
+          </svg>
+          <span>
+            <span class="label">Email</span>
+            <span class="value">laurent.fortin@gmail.com</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/lfortin" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.04 10.04 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+          </svg>
+          <span>
+            <span class="label">GitHub</span>
+            <span class="value">github.com/lfortin</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://www.linkedin.com/in/laurent-fortin-7095043" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.8v2.1h.05c.53-1 1.84-2.1 3.79-2.1 4.05 0 4.8 2.67 4.8 6.14V24h-4v-7.7c0-1.84-.03-4.2-2.56-4.2-2.56 0-2.95 2-2.95 4.06V24h-4V8.5z"/>
+          </svg>
+          <span>
+            <span class="label">LinkedIn</span>
+            <span class="value">linkedin.com/in/laurent-fortin-7095043</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/portfolio" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M3 7.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2.5z"/>
+          </svg>
+          <span>
+            <span class="label">Portfolio</span>
+            <span class="value">View portfolio</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/portfolio#skills" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M8 9l-3 3 3 3"/>
+            <path d="M16 9l3 3-3 3"/>
+            <path d="M13 6l-2 12"/>
+          </svg>
+          <span>
+            <span class="label">Skills</span>
+            <span class="value">View skills</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="qr">
+      <p>Scan to visit my LinkedIn</p>
+      <div class="qr-frame">
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+  </main>
 
   <script>
-    QRCode.toCanvas(
-      document.getElementById("canvas"),
-      "https://www.linkedin.com/in/laurent-fortin-7095043",
-      function (error) {
-        if (error) console.error(error);
+    (function () {
+      var KEY = "card-theme";
+      var toggle = document.getElementById("theme-toggle");
+      var panel = document.getElementById("theme-menu");
+      var options = panel.querySelectorAll("[data-theme-choice]");
+
+      function currentTheme() {
+        return document.documentElement.getAttribute("data-theme") || "ink";
       }
-    );
+
+      function markSelected() {
+        var theme = currentTheme();
+        options.forEach(function (button) {
+          button.setAttribute(
+            "aria-checked",
+            button.getAttribute("data-theme-choice") === theme ? "true" : "false"
+          );
+        });
+      }
+
+      function setOpen(open) {
+        panel.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      toggle.addEventListener("click", function () {
+        setOpen(panel.hidden);
+      });
+
+      panel.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-theme-choice]");
+        if (!button) return;
+        var theme = button.getAttribute("data-theme-choice");
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem(KEY, theme);
+        } catch (e) {}
+        markSelected();
+        setOpen(false);
+        toggle.focus();
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!panel.hidden && !event.target.closest(".theme")) setOpen(false);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      markSelected();
+
+      QRCode.toCanvas(
+        document.getElementById("canvas"),
+        "https://www.linkedin.com/in/laurent-fortin-7095043",
+        {
+          width: 168,
+          margin: 1,
+          color: { dark: "#1c1917", light: "#ffffff" }
+        },
+        function (error) {
+          if (error) console.error(error);
+        }
+      );
+    })();
   </script>
 </body>
 </html>
