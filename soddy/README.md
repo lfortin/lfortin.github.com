@@ -8,7 +8,7 @@ Soddy is an installable agent skill for spec-driven, test-first development of a
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. A standard run uses the same four steps for a new project or for one module, function, UI element, route, service, or CLI command, then posts a short report and sits idle. Onboarding an existing codebase is a separate run: a baseline spec and characterization tests, and no production edits.
 
-Version 0.10.1. Released under the [MIT License](https://opensource.org/license/mit).
+Version 0.10.2. Released under the [MIT License](https://opensource.org/license/mit).
 
 ## Getting started
 
@@ -28,7 +28,7 @@ You can inspect the skill files directly in the `lfortin/skills` repository befo
 
 ## What you get
 
-- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. `<target>` is slugged: lowercase, each run of non-alphanumeric characters becomes a single `-`, and leading or trailing `-` are trimmed. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …) and edge cases (`EC-1`, …), a test-mapping line for each id and file, and any assumptions made when a choice was still open. On a modification, each criterion is tagged new, changed, or preserved. A tag and a constraint share one parenthesized group, tag first (`(new; constrains AC-1)`). Tags are not used on a `soddy init` baseline, including criteria added in a merge. Ids belong to that file: numbering continues from the highest existing id and a retired id is never reused. A new project or component records "New. No existing behavior." If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index, and each component spec keeps its own ids and test mapping.
+- A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. `<target>` is slugged per [CATALOG.md](CATALOG.md), including camelCase and PascalCase splitting (for example, `isLeapYear` becomes `is-leap-year`). It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …) and edge cases (`EC-1`, …), a test-mapping line for each id and file, and any assumptions made when a choice was still open. On a modification, each criterion is tagged new, changed, or preserved. A tag and a constraint share one parenthesized group, tag first (`(new; constrains AC-1)`). Tags are not used on a `soddy init` baseline, including criteria added in a merge. Ids belong to that file: numbering continues from the highest existing id and a retired id is never reused. A new project or component records "New. No existing behavior." If that file is getting too big, soddy proposes splitting it into one spec per component and waits for you to agree. `SPEC.md` stays as the index, and each component spec keeps its own ids and test mapping.
 - Test files in the test library the project already uses, each assertion mapped to an acceptance criterion or an edge case. A test cites the bare id (`AC-1`). The spec's Test mapping says which file covers it. One id in several files repeats that id on another line. That mapping is what counts for coverage. The declared test path is only the default place for new tests.
 - The smallest implementation that makes those tests pass, along with the project's linters and typecheckers. If you tell soddy to skip tests or depart from the workflow, it complies and records that under Assumptions. Skipped ids are listed as uncovered in the final report.
 
@@ -60,7 +60,7 @@ It then asks one question at a time, in this order, skipping anything already kn
    - New project or new component: whole project or single component, plus deliverables and non-goals.
    - Modifying existing code, or `soddy init`: behavior that must be preserved, the intended change or baseline scope, and non-goals.
 2. Tech stack and runtime.
-3. Test library and tooling.
+3. Test library and tooling: runner, assertion style, linter, and typechecker.
 4. Where the spec and the tests should live. The locked runner, assertion style, and project conventions set those path defaults.
 5. Only a detail required to write a concrete, unambiguous test assertion, and only while the question budget allows it. A soft preference or an open design question is recorded as a named, reversible assumption instead.
 
@@ -68,21 +68,21 @@ For a single function, route, CLI command, or similar public boundary, the agent
 
 The default budget is **5** questions. Change it with `soddy question` (see [Useful commands](#useful-commands)). `0`, a negative number, a non-integer, or a missing argument leaves the budget unchanged. Lowering the budget during intake ends the questions and moves on to the spec. You still confirm that spec.
 
-Only an intake question about something the agent could not already read counts. Confirming the spec, confirming the Red results, the required replace-or-merge question in `soddy init`, a Step 3 clarification that tightens the spec, and soddy commands do not count. Facts read from the repo do not count either. When the budget is spent, or you say you are ready, leftover unknowns are written into the spec as named assumptions and intake ends.
+Only an intake question about something the agent could not already read counts. Confirming the spec, confirming the Red results, the required replace-or-merge question in `soddy init`, a Step 3 clarification that tightens the spec, and soddy commands do not count. Facts read from the repo do not count either. When the budget is spent, or you say you are ready, leftover unknowns are written into the spec as named assumptions and intake ends. Recommended default options and multi-item answers are in [SKILL.md](SKILL.md). Scope-redirect question counting is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
 If you do not know yet, say so. The agent will offer a reversible default or a short spike with a single smoke test. The spike ends when the unknown is answered or after one attempt, whichever comes first, and otherwise falls back to that default. The assumption is written in the spec and flagged again when you confirm it. Leave the workflow with `soddy quit` or `soddy exit`. Quitting from `Done` is the same as quitting mid-run.
 
 ### 2. Spec freeze
 
-The agent writes the spec and asks you to confirm it. Implementation waits until you confirm. A standard run stops for you twice before implementation: this spec freeze, then the Red results. Green is not a confirmation stop. Read the assumptions section before you say yes: that is where deferred choices were filled in. A wording-only clarification is shown to you and does not need another confirmation. A change to the meaning of an acceptance criterion or edge case, an interface or contract, a non-goal, or the locked stack must be confirmed again before the agent continues. Adding a new acceptance criterion or edge case counts as that kind of change.
+The agent writes the spec and asks you to confirm it. Implementation waits until you confirm. A standard run stops for you twice before implementation: this spec freeze, then the Red results. Green is not a confirmation stop. Read the assumptions section before you say yes: that is where deferred choices were filled in. Confirmation names up to three high-impact assumptions, if any. The spec lists scaffolding and ambient-state handling per [references/spec-template.md](references/spec-template.md). A wording-only clarification is shown to you and does not need another confirmation. A change to the meaning of an acceptance criterion or edge case, an interface or contract, a non-goal, or the locked stack must be confirmed again before the agent continues. Adding a new acceptance criterion or edge case counts as that kind of change.
 
 ### 3. Red
 
-Failing tests come next, one or more assertions per `AC-n` and per edge case. If a test cannot be written because a requirement is still vague, the spec is tightened first. The agent runs the tests and asks you to confirm that each failure is the one the spec predicts before writing production code. That confirmation is skipped only if you already said to continue through red and green. A failure that counts is an assertion failure or a missing symbol in the code under test, not a broken config, import, syntax error, or runner error. If a test for behavior the spec preserves fails, the agent stops and flags the broken baseline.
+Failing tests come next, one or more assertions per `AC-n` and per edge case. If a test cannot be written because a requirement is still vague, the spec is tightened first. The agent runs the tests and asks you to confirm that each failure is the one the spec predicts before writing production code. That confirmation is skipped only if you already said to continue through red and green. Valid Red failures, import stubs, and listed scaffolding are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). If a test for behavior the spec preserves fails, the agent stops and flags the broken baseline.
 
 ### 4. Green
 
-The agent implements only what the confirmed spec requires, then runs the tests and the project's linters and typecheckers. A new edge case discovered here is added to the spec and covered by a test before the code is adjusted. A change to what a criterion means is confirmed again first.
+The agent implements only what the confirmed spec requires, then runs the tests and the project's linters and typecheckers. Red stubs are replaced, and only listed scaffolding is allowed. A new edge case discovered here is added to the spec and covered by a test before the code is adjusted. A change to what a criterion means is confirmed again first.
 
 When Green finishes, the agent posts a short report: tests run, the `AC` and `EC` ids covered, open assumptions, anything skipped, ids left uncovered because tests were skipped, and whether any result is unverified. The step becomes `Done`. The workflow stays active but idle.
 
