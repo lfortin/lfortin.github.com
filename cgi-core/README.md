@@ -65,7 +65,7 @@ const handler = createHandler({
   filePath: "./cgi-bin",
   extensions: {
     "/usr/bin/perl": ["pl", "cgi"],
-    "/usr/bin/python": ["py"],
+    "/usr/bin/python3": ["py"],
     "/usr/local/bin/node": ["js", "node"],
   },
   debugOutput: false,
@@ -112,7 +112,7 @@ Object containing file extension values for given interpreter paths. If no inter
 // on POSIX systems
 {
   "/usr/bin/perl": ["pl", "cgi"],
-  "/usr/bin/python": ["py"],
+  "/usr/bin/python3": ["py"],
   "/usr/local/bin/node": ["js", "node"]
 }
 
@@ -296,6 +296,7 @@ QUERY_STRING
 REMOTE_ADDR
 REMOTE_HOST
 REMOTE_PORT
+REMOTE_USER
 REQUEST_METHOD
 REQUEST_URI
 SCRIPT_FILENAME
@@ -373,6 +374,14 @@ http {
 ```
 
 ## Notable Releases
+
+v2.0.0 - RFC 3875 CGI contract updates with breaking changes, including:
+
+- `SCRIPT_NAME` now includes `urlPath`
+- Script `cwd` is now the directory that contains the script
+- Default interpreter path for Python on POSIX systems is now `/usr/bin/python3`
+
+(2026-12-25)
 
 v1.5.0 - `requestTimeout`: Setting `0` now disables the timeout (2026-08-30)
 
